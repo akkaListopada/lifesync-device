@@ -298,44 +298,70 @@
 
     </main>
 
-    <!-- КОМПАКТНЫЙ MP3-ПЛЕЕР ДЛЯ СТАРТА И ФОКУСА -->
-    <aside id="focus-player-bar" class="fixed bottom-0 inset-x-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-t border-slate-200/90 dark:border-slate-800 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] transition-colors">
+    <!-- КОМПАКТНЫЙ MP3-ПЛЕЕР С ПЛЕЙЛИСТАМИ ПОД РАЗНЫЕ ВАЙБЫ -->
+    <aside id="focus-player-bar" class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/90 dark:border-slate-800 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] transition-colors">
         <audio id="focus-audio-el" preload="metadata"></audio>
         <input type="file" id="audio-file-input" accept="audio/*" multiple class="hidden" onchange="handleAudioFilesSelected(event)">
 
-        <!-- Раскрывающийся плейлист -->
+        <!-- Раскрывающийся ящик плейлистов по вайбам -->
         <div id="player-playlist-drawer" class="hidden border-b border-slate-200/80 dark:border-slate-800 bg-slate-50/95 dark:bg-slate-900/95">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3">
-                <div class="flex items-center justify-between gap-2 mb-2">
-                    <div class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
-                        <i data-lucide="list-music" class="w-4 h-4 text-brand-600 dark:text-brand-400"></i>
-                        <span>Отрезки для фокуса и старта</span>
-                        <span id="playlist-count-badge" class="px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-[11px]">0</span>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 space-y-2.5">
+                <!-- Верхняя панель: вкладки вайбов + создание нового -->
+                <div class="flex items-center justify-between gap-2">
+                    <div id="vibe-tabs-bar" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 flex-1">
+                        <!-- Вкладки вайбов рендерятся через JS -->
                     </div>
-                    <button type="button" onclick="document.getElementById('audio-file-input').click()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-medium transition-colors">
-                        <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
-                        <span>Добавить треки</span>
+                    <button type="button" onclick="createNewVibePlaylist()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-200/80 hover:bg-slate-300/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium shrink-0 transition-colors" title="Создать новый плейлист под вайб">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        <span>Новый вайб</span>
                     </button>
                 </div>
-                <div id="player-playlist-list" class="max-h-44 overflow-y-auto divide-y divide-slate-200/60 dark:divide-slate-800/80 rounded-xl bg-white dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
-                    <!-- Плейлист рендерится через JS -->
+
+                <!-- Заголовок активного вайба и управление им -->
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                        <i data-lucide="disc-3" class="w-4 h-4 text-brand-600 dark:text-brand-400"></i>
+                        <span id="active-vibe-title">Вайб</span>
+                        <span id="playlist-count-badge" class="px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-[11px]" title="Оптимально до 35 треков, чтобы не превращать в бесконечную ленту">0 / 35</span>
+                        <button type="button" onclick="renameActiveVibePlaylist()" class="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors" title="Переименовать этот вайб">
+                            <i data-lucide="pencil" class="w-3 h-3"></i>
+                        </button>
+                        <button type="button" id="delete-vibe-btn" onclick="deleteActiveVibePlaylist()" class="p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors" title="Удалить этот вайб">
+                            <i data-lucide="trash-2" class="w-3 h-3"></i>
+                        </button>
+                    </div>
+
+                    <button type="button" onclick="document.getElementById('audio-file-input').click()" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-medium transition-colors">
+                        <i data-lucide="folder-plus" class="w-3.5 h-3.5"></i>
+                        <span>Добавить треки в вайб</span>
+                    </button>
+                </div>
+
+                <!-- Список треков выбранного вайба -->
+                <div id="player-playlist-list" class="max-h-48 overflow-y-auto divide-y divide-slate-200/60 dark:divide-slate-800/80 rounded-xl bg-white dark:bg-slate-950/60 border border-slate-200/70 dark:border-slate-800">
+                    <!-- Треки рендерятся через JS -->
                 </div>
             </div>
         </div>
 
-        <!-- Основная компактная панель -->
+        <!-- Основная компактная панель плеера -->
         <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-4">
-            <!-- Левая часть: название трека + прогресс -->
+            <!-- Левая часть: название трека + бейдж вайба + прогресс -->
             <div class="flex items-center gap-3 min-w-0 flex-1">
-                <button type="button" onclick="togglePlaylistDrawer()" class="w-9 h-9 rounded-xl bg-brand-50 dark:bg-brand-500/15 hover:bg-brand-100 dark:hover:bg-brand-500/25 text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0 transition-colors" title="Открыть / скрыть плейлист">
+                <button type="button" onclick="togglePlaylistDrawer()" class="w-9 h-9 rounded-xl bg-brand-50 dark:bg-brand-500/15 hover:bg-brand-100 dark:hover:bg-brand-500/25 text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0 transition-colors" title="Выбрать вайб / плейлист">
                     <i data-lucide="zap" class="w-4 h-4"></i>
                 </button>
 
                 <div class="min-w-0 flex-1">
                     <div class="flex items-center justify-between gap-2 mb-1">
-                        <p id="player-track-title" class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
-                            Загрузите короткие треки или эдиты для старта
-                        </p>
+                        <div class="flex items-center gap-2 min-w-0">
+                            <button type="button" onclick="togglePlaylistDrawer()" id="player-active-vibe-pill" class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-brand-50 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300 border border-brand-200/60 dark:border-brand-500/20 shrink-0 hover:bg-brand-100 dark:hover:bg-brand-500/25 transition-colors" title="Переключить вайб">
+                                Разгон
+                            </button>
+                            <p id="player-track-title" class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
+                                Загрузите треки для выбранного вайба
+                            </p>
+                        </div>
                         <span id="player-time-label" class="text-[11px] font-mono text-slate-500 dark:text-slate-400 shrink-0">
                             00:00 / 00:00
                         </span>
@@ -347,7 +373,7 @@
             <!-- Правая часть: кнопки управления, громкость, цикл и загрузка -->
             <div class="flex items-center justify-between sm:justify-end gap-1.5 sm:gap-2 shrink-0">
                 <div class="flex items-center gap-1">
-                    <button type="button" onclick="playPrevTrack()" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Предыдущий трек">
+                    <button type="button" onclick="playPrevTrack()" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Предыдущий трек в вайбе">
                         <i data-lucide="skip-back" class="w-4 h-4"></i>
                     </button>
 
@@ -355,7 +381,7 @@
                         <i id="player-play-icon" data-lucide="play" class="w-4 h-4 ml-0.5"></i>
                     </button>
 
-                    <button type="button" onclick="playNextTrack()" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Следующий трек">
+                    <button type="button" onclick="playNextTrack()" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Следующий трек в вайбе">
                         <i data-lucide="skip-forward" class="w-4 h-4"></i>
                     </button>
 
@@ -364,7 +390,7 @@
                     </button>
                 </div>
 
-                <!-- Громкость (на ПК всегда, на мобильном компактно) -->
+                <!-- Громкость -->
                 <div class="hidden md:flex items-center gap-1.5 px-2">
                     <button type="button" onclick="toggleMuteAudio()" class="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200" title="Звук">
                         <i id="player-volume-icon" data-lucide="volume-2" class="w-4 h-4"></i>
@@ -372,12 +398,12 @@
                     <input type="range" id="player-volume-bar" min="0" max="1" step="0.02" value="0.85" oninput="setAudioVolume(this.value)" class="player-range w-20">
                 </div>
 
-                <!-- Загрузка файлов и список -->
-                <button type="button" onclick="document.getElementById('audio-file-input').click()" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Выбрать аудиофайлы">
+                <!-- Загрузка файлов и список вайбов -->
+                <button type="button" onclick="document.getElementById('audio-file-input').click()" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Добавить аудиофайлы в текущий вайб">
                     <i data-lucide="upload" class="w-4 h-4"></i>
                 </button>
 
-                <button type="button" id="player-list-toggle-btn" onclick="togglePlaylistDrawer()" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Плейлист">
+                <button type="button" id="player-list-toggle-btn" onclick="togglePlaylistDrawer()" class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Плейлисты по вайбам">
                     <i data-lucide="list-music" class="w-4 h-4"></i>
                 </button>
             </div>
@@ -576,7 +602,6 @@ alter publication supabase_realtime add table public.shared_items;</pre>
     <script>
         /**
          * 1. ДИНАМИЧЕСКАЯ ГЕНЕРАЦИЯ PWA MANIFEST
-         * Позволяет браузеру распознавать страницу как устанавливаемое приложение
          */
         function initDynamicManifest() {
             const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#4f46e5"/><path d="M160 264l64 64 128-144" fill="none" stroke="#ffffff" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -604,7 +629,6 @@ alter publication supabase_realtime add table public.shared_items;</pre>
             document.head.appendChild(link);
         }
 
-        // Перехват системного события установки PWA
         let deferredPrompt = null;
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
@@ -655,7 +679,6 @@ alter publication supabase_realtime add table public.shared_items;</pre>
             return 'Устройство';
         }
 
-        // Демо-данные для мгновенного старта в локальном режиме
         function getDefaultDemoItems() {
             const now = new Date().toISOString();
             return [
@@ -729,7 +752,6 @@ alter publication supabase_realtime add table public.shared_items;</pre>
             initDynamicManifest();
             initTheme();
 
-            // Загрузка настроек
             try {
                 const savedConfig = JSON.parse(localStorage.getItem(STORAGE_KEY_CONFIG));
                 if (savedConfig) {
@@ -741,7 +763,6 @@ alter publication supabase_realtime add table public.shared_items;</pre>
 
             updateDeviceBadge();
 
-            // Если указаны ключи Supabase — подключаемся к облаку, иначе грузим localStorage
             if (state.config.supabaseUrl && state.config.supabaseKey && state.config.roomId) {
                 connectSupabase();
             } else {
@@ -749,9 +770,7 @@ alter publication supabase_realtime add table public.shared_items;</pre>
                 renderAll();
             }
 
-            // Инициализация локального MP3-плеера (IndexedDB)
             initAudioPlayer();
-
             lucide.createIcons();
         }
 
@@ -809,14 +828,12 @@ alter publication supabase_realtime add table public.shared_items;</pre>
             setConnectionStatus('connecting', 'Подключение к облаку...');
 
             try {
-                // Отписываемся от предыдущего канала, если был
                 if (state.realtimeChannel && state.supabase) {
                     await state.supabase.removeChannel(state.realtimeChannel);
                 }
 
                 state.supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
 
-                // Загружаем все записи для текущей комнаты
                 const { data, error } = await state.supabase
                     .from('shared_items')
                     .select('*')
@@ -829,7 +846,6 @@ alter publication supabase_realtime add table public.shared_items;</pre>
                 saveLocalItems();
                 renderAll();
 
-                // Подписка на Realtime изменения в таблице shared_items
                 state.realtimeChannel = state.supabase
                     .channel('room-' + roomId)
                     .on(
@@ -902,7 +918,6 @@ alter publication supabase_realtime add table public.shared_items;</pre>
             }
         }
 
-        // Универсальные методы CRUD (локально + отправка в Supabase)
         async function upsertItem(item) {
             const enrichedItem = {
                 ...item,
@@ -911,7 +926,6 @@ alter publication supabase_realtime add table public.shared_items;</pre>
                 updated_at: new Date().toISOString()
             };
 
-            // Оптимистичное обновление UI
             const idx = state.items.findIndex(i => i.id === enrichedItem.id);
             if (idx > -1) {
                 state.items[idx] = enrichedItem;
@@ -921,7 +935,6 @@ alter publication supabase_realtime add table public.shared_items;</pre>
             saveLocalItems();
             renderAll();
 
-            // Отправка в облако
             if (state.isCloudConnected && state.supabase) {
                 const { error } = await state.supabase
                     .from('shared_items')
@@ -1043,7 +1056,6 @@ alter publication supabase_realtime add table public.shared_items;</pre>
             counterEl.textContent = `${activeCount} ${pluralize(activeCount, ['активная задача', 'активные задачи', 'активных задач'])}`;
             mobileBadge.textContent = activeCount;
 
-            // Сортировка: сначала невыполненные, внутри по приоритету и времени
             const priorityWeight = { high: 3, normal: 2, low: 1 };
             let filtered = allTasks.filter(t => {
                 if (state.filter === 'active') return !t.is_done;
@@ -1256,22 +1268,39 @@ alter publication supabase_realtime add table public.shared_items;</pre>
         }
 
         /**
-         * 6.5 ЛОКАЛЬНЫЙ MP3-ПЛЕЕР (HTML5 AUDIO + INDEXEDDB)
+         * 6.5 ЛОКАЛЬНЫЙ MP3-ПЛЕЕР С ПЛЕЙЛИСТАМИ ПОД РАЗНЫЕ ВАЙБЫ (HTML5 AUDIO + INDEXEDDB)
          */
         const AUDIO_DB_NAME = 'lifesync_audio_db_v1';
         const AUDIO_STORE_NAME = 'tracks';
-        const PLAYER_PREFS_KEY = 'lifesync_player_prefs_v1';
+        const PLAYER_PREFS_KEY = 'lifesync_player_prefs_v2';
+        const VIBE_SOFT_LIMIT = 35;
+
+        const DEFAULT_VIBES = [
+            { id: 'vibe-drive', name: 'Разгон' },
+            { id: 'vibe-night', name: 'Ночь / Вязкий' },
+            { id: 'vibe-words', name: 'Слова' }
+        ];
 
         let playerState = {
             db: null,
-            tracks: [], // { id, name, blob, addedAt }
-            currentIndex: -1,
+            vibes: [...DEFAULT_VIBES],
+            activeVibeId: DEFAULT_VIBES[0].id,
+            tracks: [], // { id, name, blob, vibeId, addedAt }
+            currentTrackId: null,
             currentObjectUrl: null,
             isLooping: false,
             volume: 0.85,
             lastVolume: 0.85,
             isSeeking: false
         };
+
+        function getActiveVibeTracks() {
+            return playerState.tracks.filter(t => t.vibeId === playerState.activeVibeId);
+        }
+
+        function getActiveVibeObj() {
+            return playerState.vibes.find(v => v.id === playerState.activeVibeId) || playerState.vibes[0];
+        }
 
         function openAudioDb() {
             return new Promise((resolve, reject) => {
@@ -1334,6 +1363,14 @@ alter publication supabase_realtime add table public.shared_items;</pre>
                 if (typeof prefs.isLooping === 'boolean') {
                     playerState.isLooping = prefs.isLooping;
                 }
+                if (Array.isArray(prefs.vibes) && prefs.vibes.length > 0) {
+                    playerState.vibes = prefs.vibes;
+                }
+                if (prefs.activeVibeId && playerState.vibes.some(v => v.id === prefs.activeVibeId)) {
+                    playerState.activeVibeId = prefs.activeVibeId;
+                } else {
+                    playerState.activeVibeId = playerState.vibes[0].id;
+                }
             } catch (e) {}
 
             audioEl.volume = playerState.volume;
@@ -1388,9 +1425,22 @@ alter publication supabase_realtime add table public.shared_items;</pre>
                 playerState.db = await openAudioDb();
                 const stored = await idbGetAllTracks(playerState.db);
                 stored.sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
+
+                // Миграция старых треков без vibeId в первый вайб
+                const validVibeIds = new Set(playerState.vibes.map(v => v.id));
+                for (const track of stored) {
+                    if (!track.vibeId || !validVibeIds.has(track.vibeId)) {
+                        track.vibeId = playerState.vibes[0].id;
+                        await idbPutTrack(playerState.db, track).catch(() => {});
+                    }
+                }
+
                 playerState.tracks = stored;
-                if (playerState.tracks.length > 0) {
-                    loadTrackByIndex(0, false);
+                const activeTracks = getActiveVibeTracks();
+                if (activeTracks.length > 0) {
+                    loadTrackById(activeTracks[0].id, false);
+                } else {
+                    loadTrackById(null, false);
                 }
                 renderPlaylist();
             } catch (err) {
@@ -1403,9 +1453,123 @@ alter publication supabase_realtime add table public.shared_items;</pre>
             try {
                 localStorage.setItem(PLAYER_PREFS_KEY, JSON.stringify({
                     volume: playerState.volume,
-                    isLooping: playerState.isLooping
+                    isLooping: playerState.isLooping,
+                    vibes: playerState.vibes,
+                    activeVibeId: playerState.activeVibeId
                 }));
             } catch (e) {}
+        }
+
+        function switchVibePlaylist(vibeId) {
+            if (playerState.activeVibeId === vibeId) return;
+            if (!playerState.vibes.some(v => v.id === vibeId)) return;
+
+            playerState.activeVibeId = vibeId;
+            savePlayerPrefs();
+
+            const vibeTracks = getActiveVibeTracks();
+            const currentBelongsToVibe = vibeTracks.some(t => t.id === playerState.currentTrackId);
+
+            if (!currentBelongsToVibe) {
+                if (vibeTracks.length > 0) {
+                    loadTrackById(vibeTracks[0].id, false);
+                } else {
+                    loadTrackById(null, false);
+                }
+            }
+            renderPlaylist();
+        }
+
+        function createNewVibePlaylist() {
+            const rawName = prompt('Название нового плейлиста (вайба):', '');
+            if (!rawName) return;
+            const name = rawName.trim().slice(0, 28);
+            if (!name) return;
+
+            const newVibe = {
+                id: 'vibe-' + Date.now() + '-' + Math.random().toString(36).substring(2, 5),
+                name
+            };
+            playerState.vibes.push(newVibe);
+            playerState.activeVibeId = newVibe.id;
+            savePlayerPrefs();
+            loadTrackById(null, false);
+            renderPlaylist();
+            showToast(`Создан вайб «${name}»`, 'success');
+        }
+
+        function renameActiveVibePlaylist() {
+            const current = getActiveVibeObj();
+            if (!current) return;
+            const rawName = prompt('Новое название для этого вайба:', current.name);
+            if (!rawName) return;
+            const name = rawName.trim().slice(0, 28);
+            if (!name || name === current.name) return;
+
+            current.name = name;
+            savePlayerPrefs();
+            renderPlaylist();
+            showToast(`Переименовано в «${name}»`, 'success');
+        }
+
+        async function deleteActiveVibePlaylist() {
+            if (playerState.vibes.length <= 1) {
+                showToast('Должен остаться хотя бы один плейлист', 'info');
+                return;
+            }
+            const current = getActiveVibeObj();
+            const vibeTracks = getActiveVibeTracks();
+            const fallbackVibe = playerState.vibes.find(v => v.id !== current.id);
+
+            if (vibeTracks.length > 0) {
+                const ok = confirm(`Удалить вайб «${current.name}»? Треки (${vibeTracks.length} шт.) перенесутся в «${fallbackVibe.name}».`);
+                if (!ok) return;
+
+                for (const t of vibeTracks) {
+                    t.vibeId = fallbackVibe.id;
+                    if (playerState.db) {
+                        await idbPutTrack(playerState.db, t).catch(() => {});
+                    }
+                }
+            }
+
+            playerState.vibes = playerState.vibes.filter(v => v.id !== current.id);
+            playerState.activeVibeId = fallbackVibe.id;
+            savePlayerPrefs();
+            renderPlaylist();
+            showToast(`Вайб «${current.name}» удалён`, 'info');
+        }
+
+        async function moveTrackToVibe(trackId, targetVibeId, event) {
+            if (event) event.stopPropagation();
+            const track = playerState.tracks.find(t => t.id === trackId);
+            if (!track || track.vibeId === targetVibeId) return;
+
+            const targetVibe = playerState.vibes.find(v => v.id === targetVibeId);
+            if (!targetVibe) return;
+
+            const wasPlayingCurrent = playerState.currentTrackId === trackId;
+            const oldVibeTracksBeforeMove = getActiveVibeTracks();
+            const oldIndex = oldVibeTracksBeforeMove.findIndex(t => t.id === trackId);
+
+            track.vibeId = targetVibeId;
+            if (playerState.db) {
+                await idbPutTrack(playerState.db, track).catch(() => {});
+            }
+
+            if (wasPlayingCurrent) {
+                const audioEl = document.getElementById('focus-audio-el');
+                const wasPlaying = audioEl && !audioEl.paused;
+                const remaining = getActiveVibeTracks();
+                if (remaining.length > 0) {
+                    loadTrackById(remaining[Math.min(oldIndex, remaining.length - 1)].id, wasPlaying);
+                } else {
+                    loadTrackById(null, false);
+                }
+            }
+
+            renderPlaylist();
+            showToast(`Перенесено в «${targetVibe.name}»`, 'success');
         }
 
         async function handleAudioFilesSelected(event) {
@@ -1418,7 +1582,10 @@ alter publication supabase_realtime add table public.shared_items;</pre>
                 return;
             }
 
+            const targetVibe = getActiveVibeObj();
             let addedCount = 0;
+            let firstNewTrackId = null;
+
             for (const file of files) {
                 if (!file.type.startsWith('audio/') && !/\.(mp3|wav|ogg|m4a|aac|flac|webm)$/i.test(file.name)) {
                     continue;
@@ -1428,27 +1595,37 @@ alter publication supabase_realtime add table public.shared_items;</pre>
                     id: 'trk-' + Date.now() + '-' + Math.random().toString(36).substring(2, 7),
                     name: cleanName || 'Без названия',
                     blob: file,
+                    vibeId: targetVibe.id,
                     addedAt: Date.now() + addedCount
                 };
                 await idbPutTrack(playerState.db, track);
                 playerState.tracks.push(track);
+                if (!firstNewTrackId) firstNewTrackId = track.id;
                 addedCount++;
             }
 
             if (addedCount > 0) {
                 renderPlaylist();
-                if (playerState.currentIndex === -1) {
-                    loadTrackByIndex(0, true);
+                if (!playerState.currentTrackId && firstNewTrackId) {
+                    loadTrackById(firstNewTrackId, true);
                 }
-                showToast(`Добавлено в плейлист: ${addedCount} ${pluralize(addedCount, ['трек', 'трека', 'треков'])}`, 'success');
+                const totalInVibe = getActiveVibeTracks().length;
+                if (totalInVibe > VIBE_SOFT_LIMIT) {
+                    showToast(`Добавлено (${addedCount}). В вайбе уже ${totalInVibe} треков — лучше разбить на подвайбы`, 'info');
+                } else {
+                    showToast(`Добавлено в «${targetVibe.name}»: ${addedCount} ${pluralize(addedCount, ['трек', 'трека', 'треков'])}`, 'success');
+                }
             }
         }
 
-        function loadTrackByIndex(index, autoPlay = false) {
+        function loadTrackById(trackId, autoPlay = false) {
             const audioEl = document.getElementById('focus-audio-el');
             const titleEl = document.getElementById('player-track-title');
-            if (!audioEl || !playerState.tracks.length) {
-                playerState.currentIndex = -1;
+            const activeVibe = getActiveVibeObj();
+            const track = trackId ? playerState.tracks.find(t => t.id === trackId) : null;
+
+            if (!audioEl || !track) {
+                playerState.currentTrackId = null;
                 if (audioEl) {
                     audioEl.pause();
                     audioEl.removeAttribute('src');
@@ -1457,7 +1634,9 @@ alter publication supabase_realtime add table public.shared_items;</pre>
                     URL.revokeObjectURL(playerState.currentObjectUrl);
                     playerState.currentObjectUrl = null;
                 }
-                if (titleEl) titleEl.textContent = 'Загрузите короткие треки или эдиты для старта';
+                if (titleEl) {
+                    titleEl.textContent = `Вайб «${activeVibe ? activeVibe.name : 'Плейлист'}» пуст — добавьте треки`;
+                }
                 const seekBar = document.getElementById('player-seek-bar');
                 if (seekBar) {
                     seekBar.value = 0;
@@ -1469,9 +1648,12 @@ alter publication supabase_realtime add table public.shared_items;</pre>
                 return;
             }
 
-            const wrappedIndex = ((index % playerState.tracks.length) + playerState.tracks.length) % playerState.tracks.length;
-            const track = playerState.tracks[wrappedIndex];
-            playerState.currentIndex = wrappedIndex;
+            if (track.vibeId !== playerState.activeVibeId) {
+                playerState.activeVibeId = track.vibeId;
+                savePlayerPrefs();
+            }
+
+            playerState.currentTrackId = track.id;
 
             if (playerState.currentObjectUrl) {
                 URL.revokeObjectURL(playerState.currentObjectUrl);
@@ -1494,12 +1676,13 @@ alter publication supabase_realtime add table public.shared_items;</pre>
             const audioEl = document.getElementById('focus-audio-el');
             if (!audioEl) return;
 
-            if (!playerState.tracks.length) {
+            const vibeTracks = getActiveVibeTracks();
+            if (!vibeTracks.length) {
                 document.getElementById('audio-file-input')?.click();
                 return;
             }
-            if (playerState.currentIndex === -1) {
-                loadTrackByIndex(0, true);
+            if (!playerState.currentTrackId || !vibeTracks.some(t => t.id === playerState.currentTrackId)) {
+                loadTrackById(vibeTracks[0].id, true);
                 return;
             }
             if (audioEl.paused) {
@@ -1510,21 +1693,29 @@ alter publication supabase_realtime add table public.shared_items;</pre>
         }
 
         function playNextTrack(fromEnded = false) {
-            if (!playerState.tracks.length) return;
+            const vibeTracks = getActiveVibeTracks();
+            if (!vibeTracks.length) return;
+
             const audioEl = document.getElementById('focus-audio-el');
             const shouldPlay = fromEnded ? true : (audioEl && !audioEl.paused);
-            loadTrackByIndex(playerState.currentIndex + 1, shouldPlay);
+            const curIdx = vibeTracks.findIndex(t => t.id === playerState.currentTrackId);
+            const nextIdx = curIdx === -1 ? 0 : (curIdx + 1) % vibeTracks.length;
+            loadTrackById(vibeTracks[nextIdx].id, shouldPlay);
         }
 
         function playPrevTrack() {
-            if (!playerState.tracks.length) return;
+            const vibeTracks = getActiveVibeTracks();
+            if (!vibeTracks.length) return;
+
             const audioEl = document.getElementById('focus-audio-el');
             if (audioEl && audioEl.currentTime > 3) {
                 audioEl.currentTime = 0;
                 return;
             }
             const shouldPlay = audioEl && !audioEl.paused;
-            loadTrackByIndex(playerState.currentIndex - 1, shouldPlay);
+            const curIdx = vibeTracks.findIndex(t => t.id === playerState.currentTrackId);
+            const prevIdx = curIdx === -1 ? 0 : (curIdx - 1 + vibeTracks.length) % vibeTracks.length;
+            loadTrackById(vibeTracks[prevIdx].id, shouldPlay);
         }
 
         function seekAudio(value) {
@@ -1568,30 +1759,34 @@ alter publication supabase_realtime add table public.shared_items;</pre>
             const drawer = document.getElementById('player-playlist-drawer');
             if (!drawer) return;
             drawer.classList.toggle('hidden');
+            renderPlaylist();
             lucide.createIcons();
         }
 
         async function removeTrackById(id, event) {
             if (event) event.stopPropagation();
-            const idx = playerState.tracks.findIndex(t => t.id === id);
-            if (idx === -1) return;
+            const globalIdx = playerState.tracks.findIndex(t => t.id === id);
+            if (globalIdx === -1) return;
 
-            const wasCurrent = idx === playerState.currentIndex;
+            const vibeTracksBefore = getActiveVibeTracks();
+            const vibeIdx = vibeTracksBefore.findIndex(t => t.id === id);
+            const wasCurrent = id === playerState.currentTrackId;
             const audioEl = document.getElementById('focus-audio-el');
             const wasPlaying = wasCurrent && audioEl && !audioEl.paused;
 
-            playerState.tracks.splice(idx, 1);
+            playerState.tracks.splice(globalIdx, 1);
             if (playerState.db) {
                 await idbDeleteTrack(playerState.db, id).catch(() => {});
             }
 
-            if (!playerState.tracks.length) {
-                loadTrackByIndex(-1, false);
-            } else if (wasCurrent) {
-                loadTrackByIndex(Math.min(idx, playerState.tracks.length - 1), wasPlaying);
-            } else if (idx < playerState.currentIndex) {
-                playerState.currentIndex -= 1;
-                renderPlaylist();
+            const remainingInVibe = getActiveVibeTracks();
+            if (wasCurrent) {
+                if (!remainingInVibe.length) {
+                    loadTrackById(null, false);
+                } else {
+                    const nextTrack = remainingInVibe[Math.min(Math.max(0, vibeIdx), remainingInVibe.length - 1)];
+                    loadTrackById(nextTrack.id, wasPlaying);
+                }
             } else {
                 renderPlaylist();
             }
@@ -1600,30 +1795,77 @@ alter publication supabase_realtime add table public.shared_items;</pre>
         function renderPlaylist() {
             const listEl = document.getElementById('player-playlist-list');
             const countBadge = document.getElementById('playlist-count-badge');
-            if (countBadge) countBadge.textContent = playerState.tracks.length;
+            const tabsBar = document.getElementById('vibe-tabs-bar');
+            const activeVibeTitle = document.getElementById('active-vibe-title');
+            const activeVibePill = document.getElementById('player-active-vibe-pill');
+            const deleteVibeBtn = document.getElementById('delete-vibe-btn');
+
+            const activeVibe = getActiveVibeObj();
+            const vibeTracks = getActiveVibeTracks();
+
+            if (activeVibe && activeVibeTitle) {
+                activeVibeTitle.textContent = activeVibe.name;
+            }
+            if (activeVibe && activeVibePill) {
+                activeVibePill.textContent = activeVibe.name;
+            }
+            if (deleteVibeBtn) {
+                deleteVibeBtn.classList.toggle('hidden', playerState.vibes.length <= 1);
+            }
+
+            if (tabsBar) {
+                tabsBar.innerHTML = playerState.vibes.map(vibe => {
+                    const count = playerState.tracks.filter(t => t.vibeId === vibe.id).length;
+                    const isSelected = vibe.id === playerState.activeVibeId;
+                    return `
+                        <button type="button" onclick="switchVibePlaylist('${vibe.id}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium shrink-0 transition-all ${isSelected ? 'bg-brand-600 text-white shadow-sm' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'}">
+                            <span>${escapeHtml(vibe.name)}</span>
+                            <span class="px-1.5 py-0.2 rounded text-[10px] ${isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'}">${count}</span>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            if (countBadge) {
+                const overLimit = vibeTracks.length > VIBE_SOFT_LIMIT;
+                countBadge.textContent = `${vibeTracks.length} / ${VIBE_SOFT_LIMIT}`;
+                countBadge.className = overLimit
+                    ? 'px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[11px] font-semibold'
+                    : 'px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400 text-[11px]';
+            }
+
             if (!listEl) return;
 
-            if (!playerState.tracks.length) {
+            if (!vibeTracks.length) {
                 listEl.innerHTML = `
                     <div class="p-4 text-center text-xs text-slate-400 dark:text-slate-500">
-                        Плейлист пуст. Нажмите «Добавить треки», чтобы сохранить локальные MP3 в браузере.
+                        В вайбе «${escapeHtml(activeVibe ? activeVibe.name : '')}» пока пусто. Нажмите «Добавить треки в вайб», чтобы загрузить сюда свои MP3.
                     </div>
                 `;
                 lucide.createIcons();
                 return;
             }
 
-            listEl.innerHTML = playerState.tracks.map((track, idx) => {
-                const isActive = idx === playerState.currentIndex;
+            listEl.innerHTML = vibeTracks.map((track, idx) => {
+                const isActive = track.id === playerState.currentTrackId;
+                const vibeOptions = playerState.vibes.map(v =>
+                    `<option value="${v.id}" ${v.id === track.vibeId ? 'selected' : ''}>${escapeHtml(v.name)}</option>`
+                ).join('');
+
                 return `
-                    <div onclick="loadTrackByIndex(${idx}, true)" class="px-3.5 py-2 flex items-center justify-between gap-3 cursor-pointer text-xs transition-colors ${isActive ? 'bg-brand-50/90 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300 font-semibold' : 'hover:bg-slate-100/80 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-300'}">
-                        <div class="flex items-center gap-2.5 min-w-0">
+                    <div onclick="loadTrackById('${track.id}', true)" class="px-3.5 py-2 flex items-center justify-between gap-2 cursor-pointer text-xs transition-colors ${isActive ? 'bg-brand-50/90 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300 font-semibold' : 'hover:bg-slate-100/80 dark:hover:bg-slate-800/60 text-slate-700 dark:text-slate-300'}">
+                        <div class="flex items-center gap-2.5 min-w-0 flex-1">
                             <span class="w-4 text-center font-mono text-[11px] opacity-70 shrink-0">${isActive ? '▶' : (idx + 1)}</span>
                             <span class="truncate">${escapeHtml(track.name)}</span>
                         </div>
-                        <button type="button" onclick="removeTrackById('${track.id}', event)" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors shrink-0" title="Удалить из плейлиста">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        </button>
+                        <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                            <select onchange="moveTrackToVibe('${track.id}', this.value, event)" title="Перенести в другой вайб" class="px-2 py-1 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-[11px] font-normal text-slate-600 dark:text-slate-300 focus:outline-none focus:border-brand-500 max-w-[115px] truncate">
+                                ${vibeOptions}
+                            </select>
+                            <button type="button" onclick="removeTrackById('${track.id}', event)" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors shrink-0" title="Удалить трек">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
                     </div>
                 `;
             }).join('');
@@ -1687,11 +1929,12 @@ alter publication supabase_realtime add table public.shared_items;</pre>
 
         function syncMediaSessionMetadata(title) {
             if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
+            const activeVibe = getActiveVibeObj();
             try {
                 navigator.mediaSession.metadata = new MediaMetadata({
                     title: title,
                     artist: 'LifeSync Focus',
-                    album: 'Локальный плейлист'
+                    album: activeVibe ? activeVibe.name : 'Плейлист'
                 });
             } catch (e) {}
         }
@@ -1831,14 +2074,14 @@ alter publication supabase_realtime add table public.shared_items;</pre>
             }, 3200);
         }
 
-       function escapeHtml(str) {
+        function escapeHtml(str) {
             if (!str) return '';
             return String(str)
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
+                .replace(/'/g, '&#039;');
         }
 
         function formatTimeAgo(isoString) {
@@ -1862,7 +2105,6 @@ alter publication supabase_realtime add table public.shared_items;</pre>
             return forms[2];
         }
 
-        // Закрытие модальных окон по клику на фон или Escape
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
                 ['note-modal', 'sync-modal', 'install-modal'].forEach(closeModal);
